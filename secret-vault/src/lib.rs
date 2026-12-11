@@ -139,19 +139,10 @@ compile_error!(
 
 #[cfg(all(
     feature = "hashicorp-vault-base",
-    not(feature = "hashicorp-vault-tls-aws-lc-rs"),
-    not(feature = "hashicorp-vault-tls-ring")
+    not(feature = "hashicorp-vault-tls-aws-lc-rs")
 ))]
 compile_error!(
-    "You must enable either \"hashicorp-vault-tls-aws-lc-rs\" or \"hashicorp-vault-tls-ring\" when using HashiCorp Vault features"
-);
-
-#[cfg(all(
-    feature = "hashicorp-vault-tls-aws-lc-rs",
-    feature = "hashicorp-vault-tls-ring"
-))]
-compile_error!(
-    "You cannot enable both \"hashicorp-vault-tls-aws-lc-rs\" (enabled by \"hashicorp-vault\") and \"hashicorp-vault-tls-ring\" at the same time"
+    "You must enable \"hashicorp-vault-tls-aws-lc-rs\" (enabled by \"hashicorp-vault\") when using HashiCorp Vault features"
 );
 
 mod encryption;

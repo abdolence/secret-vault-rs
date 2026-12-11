@@ -76,13 +76,11 @@ See the security consideration below about versioning.
 - One of the following TLS root stores is required when using HashiCorp Vault features:
   - `hashicorp-vault-tls-roots` - System TLS roots (default)
   - `hashicorp-vault-tls-webpki` - WebPKI roots
-- One of the following rustls crypto providers is required when using HashiCorp Vault features:
-  - `hashicorp-vault-tls-aws-lc-rs` - aws-lc-rs (default)
-  - `hashicorp-vault-tls-ring` - ring
+- The rustls crypto provider is aws-lc-rs, selected with `hashicorp-vault-tls-aws-lc-rs` (default)
 - `hashicorp-vault-transit` - HashiCorp Vault Transit secrets engine envelope encryption with the default TLS, same as `hashicorp-vault-transit-tls-roots` and `hashicorp-vault-transit-tls-aws-lc-rs`
-- The Transit encryption has its own client with the same TLS features under its own names, and needs one root store and one crypto provider:
+- The Transit encryption has its own client with the same TLS features under its own names, and needs one root store and the crypto provider:
   - `hashicorp-vault-transit-tls-roots` or `hashicorp-vault-transit-tls-webpki`;
-  - `hashicorp-vault-transit-tls-aws-lc-rs` or `hashicorp-vault-transit-tls-ring`.
+  - `hashicorp-vault-transit-tls-aws-lc-rs`.
 
 #### Encryption Features
 The encryption runs on a crypto library a feature compiles in, and the type parameter of the encryption selects it from `secret_vault::backends`, for example `SecretVaultAeadEncryption<AwsLc>`.
@@ -134,9 +132,9 @@ For HashiCorp Vault with AEAD encryption:
 secret-vault = { version = "3.3", features = ["hashicorp-vault", "aws-lc"] }
 ```
 
-For HashiCorp Vault with WebPKI roots and the ring crypto provider:
+For HashiCorp Vault with WebPKI roots:
 ```toml
-secret-vault = { version = "3.3", features = ["hashicorp-vault-tls-webpki", "hashicorp-vault-tls-ring"] }
+secret-vault = { version = "3.3", features = ["hashicorp-vault-tls-webpki", "hashicorp-vault-tls-aws-lc-rs"] }
 ```
 
 For HashiCorp Vault with Transit encryption:
@@ -195,7 +193,7 @@ To run this example use with environment variables:
 ```
 
 The HTTP client of gcloud-sdk uses native-tls (OpenSSL on Linux) with `gcp-tls-roots`, and rustls with aws-lc-rs with `gcp-tls-webpki`.
-With `gcp-secretmanager-base` or `gcp-kms-base` install a default `CryptoProvider` with `CryptoProvider::install_default` before creating the source or the encryption, for example `rustls::crypto::ring::default_provider().install_default()`; without one rustls panics unless the build has exactly one provider.
+With `gcp-secretmanager-base` or `gcp-kms-base` install a default `CryptoProvider` with `CryptoProvider::install_default` before creating the source or the encryption, for example `rustls::crypto::aws_lc_rs::default_provider().install_default()`; without one rustls panics unless the build has exactly one provider.
 
 ## Example for Azure Key Vault
 
@@ -232,7 +230,7 @@ The TLS features select the TLS of the reqwest client the Azure SDK creates:
 - `azure-keyvault-tls-no-provider` - rustls with the default `CryptoProvider` of the process;
 - `azure-keyvault-native-tls` - native-tls: OpenSSL on Linux and the system TLS on macOS and Windows.
 
-With `azure-keyvault-tls-no-provider` install a default `CryptoProvider` with `CryptoProvider::install_default` before creating the source, for example `rustls::crypto::ring::default_provider().install_default()`; without one reqwest panics.
+With `azure-keyvault-tls-no-provider` install a default `CryptoProvider` with `CryptoProvider::install_default` before creating the source, for example `rustls::crypto::aws_lc_rs::default_provider().install_default()`; without one reqwest panics.
 GCP (through gcloud-sdk) and Azure share one reqwest TLS backend in an application, and reqwest uses native-tls whenever it is enabled anywhere in the build.
 Both backends verify certificates, but a pair of GCP and Azure features can select a different backend than the feature name says:
 - `gcp-tls-roots` with `azure-keyvault-tls-aws-lc-rs` or `azure-keyvault-tls-no-provider` - the Azure source uses native-tls;
@@ -310,11 +308,10 @@ A read that fails with 5xx or 429 from Vault (sealed, rate limited), a timeout o
 The source uses rustls, and the TLS features select its root store and crypto provider:
 - `hashicorp-vault-tls-roots` - the system CA certificates;
 - `hashicorp-vault-tls-webpki` - the Mozilla CA certificates from [webpki-roots](https://crates.io/crates/webpki-roots), built into the binary;
-- `hashicorp-vault-tls-aws-lc-rs` or `hashicorp-vault-tls-ring` - the crypto provider.
+- `hashicorp-vault-tls-aws-lc-rs` - the crypto provider, aws-lc-rs.
 
 The provider is used for the connections of the source only and is not installed as the process default.
-If your application uses rustls with `ring`, enable `hashicorp-vault-tls-ring`.
-With `hashicorp-vault-tls-ring` and a feature that enables aws-lc-rs, such as `gcp-secretmanager` or `gcp-kms`, rustls has both providers and cannot choose one, so install a default `CryptoProvider` with `CryptoProvider::install_default` at startup; without one rustls panics in the GCP source and the GCP KMS encryption.
+The features `hashicorp-vault-tls-ring` and `hashicorp-vault-transit-tls-ring` are removed in 3.4: rustls deprecated its ring crypto provider because it has no post-quantum key exchange (a TLS key exchange that stays secure against an attacker with a quantum computer), and drops it in rustls 0.24. Use `hashicorp-vault-tls-aws-lc-rs` or `hashicorp-vault`, and `hashicorp-vault-transit-tls-aws-lc-rs` or `hashicorp-vault-transit`, see [MIGRATION.md](MIGRATION.md).
 When the root store has no certificates and no CA certificate file is set, for example `hashicorp-vault-tls-roots` in an image without system CA certificates, creating the source fails with `InvalidParametersError`.
 
 Be aware that an `http://` address sends the token and the secrets unencrypted. The source logs a warning when such an address points to a host other than `localhost` or a loopback IP address.
@@ -505,7 +502,7 @@ Then you have two options for configuration/version management:
   (or your own implementation) without redeploys.
 
 ## Migrating from 2.x
-The breaking changes from 2.x to 3.1, from 3.1 to 3.2 and from 3.2 to 3.3, and their replacements, are listed in [MIGRATION.md](MIGRATION.md), and 3.0 users follow the same guide.
+The breaking changes from 2.x to 3.1, from 3.1 to 3.2, from 3.2 to 3.3 and from 3.3 to 3.4, and their replacements, are listed in [MIGRATION.md](MIGRATION.md), and 3.0 users follow the same guide.
 
 ## Licence
 Apache Software License (ASL)
