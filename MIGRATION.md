@@ -15,6 +15,11 @@ Cargo refuses an unknown feature, so a build that still names a removed feature 
 
 An application that installs a default `CryptoProvider` for the GCP or Azure features with `rustls::crypto::ring::default_provider()` installs `rustls::crypto::aws_lc_rs::default_provider()` instead, since rustls 0.23.48 deprecates the ring function.
 
+## kms-aead
+
+secret-vault 3.4 is built on kms-aead 0.35, which removes the same ring TLS feature of its Vault Transit provider.
+An application that depends on kms-aead beside secret-vault moves to kms-aead 0.35 as well, since Cargo would otherwise build two copies of the crate.
+
 # Migrating from 3.2 to 3.3
 
 secret-vault 3.3 is built on jiff 1.0, kms-aead 0.33 and gcloud-sdk 0.34.
