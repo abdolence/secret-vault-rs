@@ -1,3 +1,20 @@
+# Migrating from 3.3 to 3.4
+
+secret-vault 3.4 removes the features `hashicorp-vault-tls-ring` and `hashicorp-vault-transit-tls-ring`, so aws-lc-rs is the only TLS crypto provider of the HashiCorp Vault KV source and the Vault Transit encryption.
+rustls, the TLS library of both, deprecated its ring crypto provider in 0.23.48 because the provider has no post-quantum key exchange (a TLS key exchange that stays secure against an attacker with a quantum computer), and drops it in rustls 0.24.
+The vault keeps values in memory only, so no stored data needs to be migrated.
+
+## Features
+
+- replace `hashicorp-vault-tls-ring` with `hashicorp-vault-tls-aws-lc-rs`, or use `hashicorp-vault`, which enables it together with `hashicorp-vault-tls-roots`;
+- replace `hashicorp-vault-transit-tls-ring` with `hashicorp-vault-transit-tls-aws-lc-rs`, or use `hashicorp-vault-transit`, which enables it together with `hashicorp-vault-transit-tls-roots`;
+- the root store features, `-tls-roots` and `-tls-webpki`, are not affected;
+- the `ring` feature is not affected: it selects the ring AEAD backend of the encryption, not the TLS provider.
+
+Cargo refuses an unknown feature, so a build that still names a removed feature fails until the name is replaced.
+
+An application that installs a default `CryptoProvider` for the GCP or Azure features with `rustls::crypto::ring::default_provider()` installs `rustls::crypto::aws_lc_rs::default_provider()` instead, since rustls 0.23.48 deprecates the ring function.
+
 # Migrating from 3.2 to 3.3
 
 secret-vault 3.3 is built on jiff 1.0, kms-aead 0.33 and gcloud-sdk 0.34.
