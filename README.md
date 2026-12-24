@@ -148,7 +148,7 @@ secret-vault = { version = "3.4", features = ["gcp-secretmanager", "gcp-tls-webp
 ```
 
 Note: Each group of TLS features above needs one feature when its source or encryption is used. The features of a group are mutually exclusive and cannot be enabled simultaneously.
-`gcp`, `azure-keyvault`, `azure-kms`, `hashicorp-vault` and `hashicorp-vault-transit` already select the defaults, so use the TLS features instead of them, not together with them.
+`gcp`, `azure-keyvault`, `azure-kms`, `hashicorp-vault` and `hashicorp-vault-transit` already select the defaults, so leave them out when you enable the TLS features of their group.
 The Azure KMS and Transit TLS features turn on the kms-aead features of the same variant, so a missing or a second variant fails to compile with the kms-aead name, for example `hashicorp-vault-transit-kms-encryption-tls-roots` for `hashicorp-vault-transit-tls-roots`.
 A KMS encryption feature without a backend feature fails to compile with `kms-aead needs a crypto backend for its KMS providers`.
 

@@ -9,7 +9,7 @@ The vault keeps values in memory only, so no stored data needs to be migrated.
 - replace `hashicorp-vault-tls-ring` with `hashicorp-vault-tls-aws-lc-rs`, or use `hashicorp-vault`, which enables it together with `hashicorp-vault-tls-roots`;
 - replace `hashicorp-vault-transit-tls-ring` with `hashicorp-vault-transit-tls-aws-lc-rs`, or use `hashicorp-vault-transit`, which enables it together with `hashicorp-vault-transit-tls-roots`;
 - the root store features, `-tls-roots` and `-tls-webpki`, are not affected;
-- the `ring` feature is not affected: it selects the ring AEAD backend of the encryption, not the TLS provider.
+- the `ring` feature is not affected: it selects the ring AEAD backend of the encryption and has no effect on the TLS provider.
 
 Cargo refuses an unknown feature, so a build that still names a removed feature fails until the name is replaced.
 
