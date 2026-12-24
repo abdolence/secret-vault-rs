@@ -84,7 +84,7 @@ See the security consideration below about versioning.
 
 #### Encryption Features
 The encryption runs on a crypto library a feature compiles in, and the type parameter of the encryption selects it from `secret_vault::backends`, for example `SecretVaultAeadEncryption<AwsLc>`.
-A build may enable any number of them, and every KMS encryption feature above needs one, and so does `TempSecretGenSource`, which generates its secrets with the random generator of the backend:
+A build may enable any number of them. Every KMS encryption feature above needs one, and so does `TempSecretGenSource`, which generates its secrets with the random generator of the backend:
 - `aws-lc` - `AwsLc`, [aws-lc-rs](https://crates.io/crates/aws-lc-rs), the crypto library the default TLS features already compile in
 - `aws-lc-fips` - `AwsLc` on the AWS-LC FIPS module, which needs CMake and Go to build
 - `ring` - `Ring`, [ring](https://crates.io/crates/ring), with ChaCha20-Poly1305, AES-128-GCM and AES-256-GCM only
@@ -502,7 +502,7 @@ Then you have two options for configuration/version management:
   (or your own implementation) without redeploys.
 
 ## Migrating from 2.x
-The breaking changes from 2.x to 3.1, from 3.1 to 3.2, from 3.2 to 3.3 and from 3.3 to 3.4, and their replacements, are listed in [MIGRATION.md](MIGRATION.md), and 3.0 users follow the same guide.
+[MIGRATION.md](MIGRATION.md) lists the breaking changes of every version since 2.x and their replacements. Users of 3.0 follow the 2.x guide.
 
 ## Licence
 Apache Software License (ASL)
