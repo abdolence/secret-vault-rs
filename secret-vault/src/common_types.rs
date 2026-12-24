@@ -185,8 +185,9 @@ impl SecretVaultRef {
         Self::from_key(SecretVaultKey::from_parts(secret_name, None, None))
     }
 
-    /// A required reference to the secret under `key`, not refreshed automatically,
-    /// not allowed in snapshots and without predefined labels, as [`SecretVaultRef::new`] makes it.
+    /// A required reference to the secret under `key`, with the defaults of
+    /// [`SecretVaultRef::new`]: it is not refreshed automatically, is not allowed in snapshots
+    /// and has no predefined labels.
     ///
     /// With [`SecretVaultKey::from_parts`] this declares a reference with a version or
     /// a namespace as a `static`.

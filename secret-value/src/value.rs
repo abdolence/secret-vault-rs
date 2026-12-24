@@ -9,8 +9,8 @@ use zeroize::*;
 ///
 /// `Debug` and `Display` print `***`, so the value does not end up in logs or
 /// panic messages. `Clone` makes a second buffer, and each copy is zeroised on
-/// its own drop. `==` takes time that depends on the lengths only, not on the
-/// bytes.
+/// its own drop. `==` takes time that depends on the lengths only and is
+/// independent of the bytes compared.
 ///
 /// The value is read in two ways:
 /// - borrowing it with `as_sensitive_*` and `ref_sensitive_value`, which make
