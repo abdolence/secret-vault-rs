@@ -1,3 +1,21 @@
+# Migrating from 3.4 to 3.5
+
+secret-vault 3.5 is built on gcloud-sdk 0.35 and kms-aead 0.36, which use rustls instead of native-tls with `gcp-tls-roots`.
+OpenSSL is in a build only with `azure-keyvault-native-tls` or `azure-kms-native-tls`.
+No function, type or feature of secret-vault changes, and the vault keeps values in memory only, so no stored data needs to be migrated.
+
+## TLS
+
+- `gcp-tls-roots` keeps the CA certificates of the system, now through rustls;
+- `gcp-tls-roots` no longer moves the Azure source and the Azure KMS encryption to native-tls, so they use the TLS their own feature selects. To keep native-tls, use `azure-keyvault-native-tls` and `azure-kms-native-tls`;
+- with `gcp-secretmanager-base` or `gcp-kms-base` and `gcp-tls-roots`, install a default `CryptoProvider` with `CryptoProvider::install_default` before creating the source or the encryption. A provider feature of rustls alone is not enough.
+
+The certificate changes are in the [migration guide of gcloud-sdk](https://github.com/abdolence/gcloud-sdk-rs/blob/v0.35.0/MIGRATING.md#from-034-to-035).
+
+## kms-aead and gcloud-sdk
+
+An application that depends on kms-aead or gcloud-sdk beside secret-vault moves to kms-aead 0.36 and gcloud-sdk 0.35 as well, since Cargo would otherwise build two copies of each crate.
+
 # Migrating from 3.3 to 3.4
 
 secret-vault 3.4 removes the features `hashicorp-vault-tls-ring` and `hashicorp-vault-transit-tls-ring`, so aws-lc-rs is the only TLS crypto provider of the HashiCorp Vault KV source and the Vault Transit encryption.

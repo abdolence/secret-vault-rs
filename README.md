@@ -40,7 +40,7 @@ Library provides the support for the secrets coming to your application from the
 Cargo.toml:
 ```toml
 [dependencies]
-secret-vault = { version = "3.4", features=["..."] }
+secret-vault = { version = "3.5", features=["..."] }
 ```
 See the security consideration below about versioning.
 
@@ -69,7 +69,6 @@ See the security consideration below about versioning.
   - `azure-keyvault-tls-aws-lc-rs` and `azure-kms-tls-aws-lc-rs` - rustls with the aws-lc-rs crypto provider and the platform certificate verifier (default)
   - `azure-keyvault-tls-no-provider` and `azure-kms-tls-no-provider` - rustls with the crypto provider your application installs
   - `azure-keyvault-native-tls` and `azure-kms-native-tls` - native TLS of the platform (OpenSSL on Linux)
-- With `gcp-tls-roots` in the same build both use native-tls, whichever Azure TLS feature is selected
 
 **HashiCorp Vault**
 - `hashicorp-vault` - HashiCorp Vault KV secrets engine v2 support with the default TLS, same as `hashicorp-vault-tls-roots` and `hashicorp-vault-tls-aws-lc-rs`
@@ -99,52 +98,52 @@ A build may enable any number of them. Every KMS encryption feature above needs 
 
 For GCP Secret Manager with the default TLS:
 ```toml
-secret-vault = { version = "3.4", features = ["gcp-secretmanager", "gcp"] }
+secret-vault = { version = "3.5", features = ["gcp-secretmanager", "gcp"] }
 ```
 
 For GCP Secret Manager with KMS encryption:
 ```toml
-secret-vault = { version = "3.4", features = ["gcp-secretmanager", "gcp-kms", "gcp", "aws-lc"] }
+secret-vault = { version = "3.5", features = ["gcp-secretmanager", "gcp-kms", "gcp", "aws-lc"] }
 ```
 
 For AWS Secrets Manager with KMS encryption:
 ```toml
-secret-vault = { version = "3.4", features = ["aws-secretmanager", "aws-kms-encryption", "aws-lc"] }
+secret-vault = { version = "3.5", features = ["aws-secretmanager", "aws-kms-encryption", "aws-lc"] }
 ```
 
 For Azure Key Vault:
 ```toml
-secret-vault = { version = "3.4", features = ["azure-keyvault"] }
+secret-vault = { version = "3.5", features = ["azure-keyvault"] }
 ```
 
 For Azure Key Vault with native TLS:
 ```toml
-secret-vault = { version = "3.4", features = ["azure-keyvault-native-tls"] }
+secret-vault = { version = "3.5", features = ["azure-keyvault-native-tls"] }
 ```
 
 For Azure Key Vault with Azure KMS encryption:
 ```toml
-secret-vault = { version = "3.4", features = ["azure-keyvault", "azure-kms", "aws-lc"] }
+secret-vault = { version = "3.5", features = ["azure-keyvault", "azure-kms", "aws-lc"] }
 ```
 
 For HashiCorp Vault with AEAD encryption:
 ```toml
-secret-vault = { version = "3.4", features = ["hashicorp-vault", "aws-lc"] }
+secret-vault = { version = "3.5", features = ["hashicorp-vault", "aws-lc"] }
 ```
 
 For HashiCorp Vault with WebPKI roots:
 ```toml
-secret-vault = { version = "3.4", features = ["hashicorp-vault-tls-webpki", "hashicorp-vault-tls-aws-lc-rs"] }
+secret-vault = { version = "3.5", features = ["hashicorp-vault-tls-webpki", "hashicorp-vault-tls-aws-lc-rs"] }
 ```
 
 For HashiCorp Vault with Transit encryption:
 ```toml
-secret-vault = { version = "3.4", features = ["hashicorp-vault", "hashicorp-vault-transit", "aws-lc"] }
+secret-vault = { version = "3.5", features = ["hashicorp-vault", "hashicorp-vault-transit", "aws-lc"] }
 ```
 
 For GCP Secret Manager with WebPKI and serde support:
 ```toml
-secret-vault = { version = "3.4", features = ["gcp-secretmanager", "gcp-tls-webpki", "serde"] }
+secret-vault = { version = "3.5", features = ["gcp-secretmanager", "gcp-tls-webpki", "serde"] }
 ```
 
 Note: Each group of TLS features above needs one feature when its source or encryption is used. The features of a group are mutually exclusive and cannot be enabled simultaneously.
@@ -192,8 +191,8 @@ To run this example use with environment variables:
 # PROJECT_ID=<your-google-project-id> cargo run --example gcp_secret_manager_vault --features gcp-secretmanager,gcp,aws-lc
 ```
 
-The HTTP client of gcloud-sdk uses native-tls (OpenSSL on Linux) with `gcp-tls-roots`, and rustls with aws-lc-rs with `gcp-tls-webpki`.
-With `gcp-secretmanager-base` or `gcp-kms-base` install a default `CryptoProvider` with `CryptoProvider::install_default` before creating the source or the encryption, for example `rustls::crypto::aws_lc_rs::default_provider().install_default()`; without one rustls panics unless the build has exactly one provider.
+gcloud-sdk uses rustls with both `gcp-tls-roots` and `gcp-tls-webpki`.
+With `gcp-secretmanager-base` or `gcp-kms-base` install a default `CryptoProvider` with `CryptoProvider::install_default` before creating the source or the encryption, for example `rustls::crypto::aws_lc_rs::default_provider().install_default()`; without one the first request can panic, and with `gcp-tls-roots` a provider feature of rustls alone is not enough.
 
 ## Example for Azure Key Vault
 
@@ -232,9 +231,7 @@ The TLS features select the TLS of the reqwest client the Azure SDK creates:
 
 With `azure-keyvault-tls-no-provider` install a default `CryptoProvider` with `CryptoProvider::install_default` before creating the source, for example `rustls::crypto::aws_lc_rs::default_provider().install_default()`; without one reqwest panics.
 GCP (through gcloud-sdk) and Azure share one reqwest TLS backend in an application, and reqwest uses native-tls whenever it is enabled anywhere in the build.
-Both backends verify certificates, but a pair of GCP and Azure features can select a different backend than the feature name says:
-- `gcp-tls-roots` with `azure-keyvault-tls-aws-lc-rs` or `azure-keyvault-tls-no-provider` - the Azure source uses native-tls;
-- `gcp-tls-webpki` with `azure-keyvault-native-tls` - the gcloud-sdk authentication HTTP clients use native-tls with the system CA certificates, while the gRPC connections to GCP keep rustls with WebPKI roots.
+With `azure-keyvault-native-tls` the authentication HTTP clients of gcloud-sdk use native-tls with the system CA certificates too, while the gRPC connections to GCP keep rustls with the selected roots.
 
 `azure_identity` with its default features enables rustls in the Azure SDK, so depend on it with `default-features = false` to keep only the TLS selected here.
 
@@ -254,7 +251,6 @@ let encryption = azure::AzureKmsEnvelopeEncryption::<AwsLc>::new(
 
 The DEKs are encrypted with RSA-OAEP-256 by default, use `with_options` and `AzureKmsProviderOptions` to change the algorithm, for example to `A256Kw` for a Managed HSM AES key.
 The source and the encryption build their clients on one reqwest, which has one TLS backend, so `azure-kms` needs the same TLS variant as `azure-keyvault`, and different variants fail to compile.
-`gcp-tls-roots` compiles the native-tls of reqwest, so with it the Azure KMS encryption runs on native-tls whichever `azure-kms-*` variant is selected, the same as the Azure source.
 
 To run the example:
 ```

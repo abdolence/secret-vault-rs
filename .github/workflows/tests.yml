@@ -6,12 +6,12 @@ on:
 jobs:
   # One job per TLS variant over the features of every source and KMS encryption. The AWS SDK has
   # no TLS features and brings aws-lc-rs into every job. GCP and Azure share one reqwest, which
-  # uses native-tls whenever gcp-tls-roots compiles it in, so the roots jobs select native-tls for
-  # Azure. gcp-tls-webpki brings aws-lc-rs through reqwest/rustls. The webpki-no-provider job uses
+  # uses native-tls whenever the Azure native-tls features compile it in, so in the
+  # roots-native-tls job the HTTPS requests of GCP use it too. gcp-tls-webpki brings aws-lc-rs through reqwest/rustls. The webpki-no-provider job uses
   # gcp-secretmanager-base and gcp-kms-base, so GCP and the Azure client run on the provider the
   # application installs, which is aws-lc-rs in the tests. The Vault sources always use aws-lc-rs.
   #
-  # Each job encrypts on one AEAD backend: roots-aws-lc-rs on aws-lc, webpki-aws-lc-rs on
+  # Each job encrypts on one AEAD backend: the roots jobs on aws-lc, webpki-aws-lc-rs on
   # rustcrypto, and webpki-no-provider on ring. `absent` lists the crates a job's normal dependency
   # tree must not contain: a job that names no ring feature builds without ring.
   tls-variant:
@@ -22,6 +22,10 @@ jobs:
       matrix:
         include:
           - variant: roots-aws-lc-rs
+            backend: aws-lc
+            absent: ring native-tls openssl-sys
+            tls: gcp-secretmanager,gcp-kms,gcp-tls-roots,azure-keyvault-tls-aws-lc-rs,azure-kms-tls-aws-lc-rs,hashicorp-vault-tls-roots,hashicorp-vault-tls-aws-lc-rs,hashicorp-vault-transit-tls-roots,hashicorp-vault-transit-tls-aws-lc-rs
+          - variant: roots-native-tls
             backend: aws-lc
             absent: ring
             tls: gcp-secretmanager,gcp-kms,gcp-tls-roots,azure-keyvault-native-tls,azure-kms-native-tls,hashicorp-vault-tls-roots,hashicorp-vault-tls-aws-lc-rs,hashicorp-vault-transit-tls-roots,hashicorp-vault-transit-tls-aws-lc-rs
